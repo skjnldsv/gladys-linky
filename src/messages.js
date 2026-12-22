@@ -91,6 +91,23 @@ export function syncResultMessage(results) {
       fr: 'Synchronisation lancée : elle continue en arrière-plan, consultez les graphiques dans quelques minutes.',
     };
   }
+  if (results.some((r) => r.budgetSpent) && results.every((r) => r.alreadyDone || r.budgetSpent)) {
+    const last =
+      results
+        .map((r) => r.lastDay)
+        .filter(Boolean)
+        .sort()
+        .at(-1) ?? null;
+    return last
+      ? {
+          en: `Daily limit of Conso API requests reached (3 a day): nothing was requested. Readings up to ${last}, the sync goes on tomorrow.`,
+          fr: `Limite quotidienne de requêtes Conso API atteinte (3 par jour) : rien n'a été demandé. Relevés jusqu'au ${last}, la synchronisation reprend demain.`,
+        }
+      : {
+          en: 'Daily limit of Conso API requests reached (3 a day): nothing was requested. No readings yet, the sync goes on tomorrow.',
+          fr: "Limite quotidienne de requêtes Conso API atteinte (3 par jour) : rien n'a été demandé. Pas encore de relevés, la synchronisation reprend demain.",
+        };
+  }
   if (results.every((r) => r.alreadyDone)) {
     return {
       en: 'Already synced today: Enedis publishes new readings once a day, nothing more to fetch before tomorrow.',

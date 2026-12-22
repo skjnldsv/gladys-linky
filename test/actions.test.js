@@ -51,3 +51,15 @@ test('sync_now without any created device says to add one', async () => {
   const message = await ACTIONS.sync_now(gladys, { config, store, syncer });
   assert.match(message.fr, /Découverte/);
 });
+
+test('sync_now once the budget is spent says how far the readings go', async () => {
+  const devices = buildDiscoveredDevices(createFakeGladys(), config);
+  const gladys = createFakeGladys({ devices });
+  const client = fakeClient({ lastDay: addDays(parisDate(), -1) });
+  const store = await tempStore();
+  const syncer = createSyncer({ gladys, store, clientFactory: () => client, pauseMs: 0 });
+  await store.updateMeter(PRM, { day: parisDate(), calls: 3, runs: 0 });
+  const message = await ACTIONS.sync_now(gladys, { config, store, syncer });
+  assert.match(message.fr, /Limite quotidienne.*Pas encore de relevés/);
+  assert.equal(client.calls.length, 0);
+});

@@ -162,7 +162,8 @@ test('never more than 3 calls a day per meter, resets and buttons included', asy
   await syncer.syncNow(PRM, config); // 2 calls (recent + 1 history chunk)
   await store.reset(); // "resync history": the counters stay
   await syncer.syncNow(PRM, config); // 1 call left
-  await assert.rejects(syncer.syncNow(PRM, config), (err) => err.code === 'budget');
+  const spent = await syncer.syncNow(PRM, config);
+  assert.equal(spent.budgetSpent, true);
   assert.equal(client.calls.length, 3);
   await assert.rejects(syncer.spendCall(PRM), (err) => err.code === 'budget');
   // Next day, the budget is back.
@@ -183,6 +184,31 @@ test('a button pressed after a successful sync of the day calls nothing', async 
   const again = await syncer.syncNow(PRM, config);
   assert.equal(again.alreadyDone, true);
   assert.equal(client.calls.length, 1);
+});
+
+test('a button pressed once the budget is spent calls nothing and gives the last day', async () => {
+  const client = fakeClient({ lastDay: '2026-11-08' }); // yesterday missing: not done
+  const { syncer, config, store, featureId } = await setup({ client });
+  await store.updateMeter(PRM, { day: '2026-11-10', calls: 3, runs: 0 });
+  await store.setCursor(featureId, '2026-11-08');
+  const result = await syncer.syncNow(PRM, config);
+  assert.deepEqual(result, {
+    published: 0,
+    lastDay: '2026-11-08',
+    upToDate: false,
+    budgetSpent: true,
+  });
+  assert.equal(client.calls.length, 0);
+  // Nothing recorded as an error: the automatic schedule is unchanged.
+  assert.equal((await store.getMeter(PRM)).lastError, undefined);
+});
+
+test('the automatic sync still stops on a spent budget', async () => {
+  const client = fakeClient({ lastDay: '2026-11-09' });
+  const { syncer, config, store } = await setup({ client });
+  await store.updateMeter(PRM, { day: '2026-11-10', calls: 3, runs: 0 });
+  await assert.rejects(syncer.syncNow(PRM, config, { auto: true }), (err) => err.code === 'budget');
+  assert.equal(client.calls.length, 0);
 });
 
 test('an existing installation does not download its history again', async () => {

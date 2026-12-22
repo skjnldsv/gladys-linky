@@ -10,6 +10,11 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Changed
+
+- "Sync now" pressed once the 3 requests of the day are used no longer fails:
+  it calls nothing and says how far the readings go.
+
 ## [1.0.1] - 2026-12-10
 
 ### Fixed

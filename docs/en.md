@@ -90,7 +90,8 @@ Each click on "Test" or "Sync" uses one of the 3 requests of the day.
   help and the block can last long. The integration stops by itself; save
   the configuration again only after several days.
 - **"Daily limit reached"**: the 3 requests of the day are used, the sync
-  goes on tomorrow.
+  goes on tomorrow. "Sync now" then calls nothing and gives the date of the
+  last readings.
 - **"Enedis refused the request"** with half-hourly readings: the load curve
   collection is not enabled, or was only just enabled.
 - **"Gladys refused the readings"**: the device is not added, or needs an

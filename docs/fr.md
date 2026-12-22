@@ -97,7 +97,9 @@ du jour.
   s'arrête d'elle-même ; n'enregistrez à nouveau la configuration qu'après
   plusieurs jours.
 - **« Limite quotidienne atteinte »** : les 3 requêtes du jour sont
-  utilisées, la synchronisation reprend le lendemain.
+  utilisées, la synchronisation reprend le lendemain. « Synchroniser
+  maintenant » n'appelle alors plus Conso API et indique la date des
+  derniers relevés.
 - **« Enedis a refusé la requête »** en demi-heure : la collecte de la
   courbe de charge n'est pas activée, ou vient de l'être.
 - **« Gladys a refusé les relevés »** : l'appareil n'est pas ajouté, ou il

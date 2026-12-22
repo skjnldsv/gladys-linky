@@ -249,6 +249,17 @@ export function createSyncer({
         alreadyDone: true,
       };
     }
+    // A button pressed once today's budget is spent: say how far the readings
+    // go instead of failing, and call nothing.
+    if (!auto && (await todayCounters(prm)).calls >= MAX_CALLS_PER_DAY) {
+      const featureId = consumptionFeatureId(gladys, prm, config.granularity);
+      return {
+        published: 0,
+        lastDay: (await store.getCursor(featureId)) ?? null,
+        upToDate: false,
+        budgetSpent: true,
+      };
+    }
     if (auto) {
       const counters = await todayCounters(prm);
       await store.updateMeter(prm, { ...counters, runs: counters.runs + 1 });
